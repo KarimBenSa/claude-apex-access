@@ -1,0 +1,90 @@
+<apex:page controller="AdPoint_OpportunityAddress">
+   <apex:pageMessages id="messages" escape="false"/>
+
+    <apex:outputPanel id="Status">
+	    <apex:actionStatus id="SelectAddressStatus">
+            <apex:facet name="start">
+                <c:adpoint_status text="Processing..." />
+            </apex:facet>
+	    </apex:actionStatus>
+    </apex:outputPanel>
+
+	<apex:form >
+		<apex:pageBlock title="Select AdPoint Invoicing Address">
+	        <apex:pageBlockTable value="{!lstAdPointAddress}" var="item">
+		        <apex:column >
+		            <apex:facet name="header">{!$Label.AdPoint_Invoicing_Address_Table_Col_Action}</apex:facet>
+		            <apex:commandLink action="{!SelectAddress}" value="Select" status="SelectAddressStatus" rerender="Status">
+		            	<apex:param name="myParam" assignTo="{!SelectedAddressId}" value="{!item.AddressID}"/>
+		            </apex:commandLink>
+		        </apex:column>
+		        <apex:column >
+		            <apex:facet name="header">{!$Label.AdPoint_Invoicing_Address_Table_Col_CustomerID}</apex:facet>
+		            <apex:outputText value="{!item.CustomerID}" />
+		        </apex:column>
+		        <apex:column >
+		            <apex:facet name="header">{!$Label.AdPoint_Invoicing_Address_Table_Col_Name}</apex:facet>
+		            <apex:outputText value="{!item.Name}" />
+		        </apex:column>
+		        <apex:column >
+		            <apex:facet name="header">{!$Label.AdPoint_Invoicing_Address_Table_Col_Address_Type}</apex:facet>
+		            <apex:outputText value="{!IF (item.IsInvoicingAddress	== true, $Label.AdPoint_Invoicing_Address_Table_Address_Type_Invoicing, 
+		            						  IF (item.IsMailAddress		== true, $Label.AdPoint_Invoicing_Address_Table_Address_Type_Mailing, 
+		            						  IF (item.IsVisitingAddress	== true, $Label.AdPoint_Invoicing_Address_Table_Address_Type_Visiting, 
+		            						  										 $Label.AdPoint_Invoicing_Address_Table_Address_Type_Other)))}" />
+		        </apex:column>
+		        <apex:column >
+		            <apex:facet name="header">{!$Label.AdPoint_Invoicing_Address_Table_Col_Street}</apex:facet>
+		            <apex:outputText value="{!item.Street}" />
+		        </apex:column>
+		        <apex:column >
+		            <apex:facet name="header">{!$Label.AdPoint_Invoicing_Address_Table_Col_Street} 2</apex:facet>
+		            <apex:outputText value="{!item.Street2}" />
+		        </apex:column>
+		        <apex:column >
+		            <apex:facet name="header">{!$Label.AdPoint_Invoicing_Address_Table_Col_Street} 3</apex:facet>
+		            <apex:outputText value="{!item.Street3}" />
+		        </apex:column>
+		        <apex:column >
+		            <apex:facet name="header">{!$Label.AdPoint_Invoicing_Address_Table_Col_Street} 4</apex:facet>
+		            <apex:outputText value="{!item.Street4}" />
+		        </apex:column>
+		        <apex:column >
+		            <apex:facet name="header">{!$Label.AdPoint_Invoicing_Address_Table_Col_ZIP}</apex:facet>
+		            <apex:outputText value="{!item.ZIP}" />
+		        </apex:column>
+		        <apex:column >
+		            <apex:facet name="header">{!$Label.AdPoint_Invoicing_Address_Table_Col_City}</apex:facet>
+		            <apex:outputText value="{!item.City}" />
+		        </apex:column>
+		         <apex:column >
+		            <apex:facet name="header">{!$Label.AdPoint_Invoicing_Address_Table_Col_State}</apex:facet>
+		            <apex:outputText value="{!item.State}" />
+		        </apex:column>
+		        <apex:column >
+		            <apex:facet name="header">{!$Label.AdPoint_Invoicing_Address_Table_Col_Country}</apex:facet>
+		            <apex:outputText value="{!item.Country}" />
+		        </apex:column>
+		        <apex:column >
+		            <apex:facet name="header">{!$Label.AdPoint_Invoicing_Address_Table_Col_Fax}</apex:facet>
+		            <apex:outputText value="{!item.Fax}" />
+		        </apex:column>
+		        <apex:column >
+		            <apex:facet name="header">{!$Label.AdPoint_Invoicing_Address_Table_Col_Mail}</apex:facet>
+		            <apex:outputText value="{!item.Mail}" />
+		        </apex:column>
+		        <apex:column >
+		            <apex:facet name="header">{!$Label.AdPoint_Invoicing_Address_Table_Col_Phone}</apex:facet>
+		            <apex:outputText value="{!item.Phone}" />
+		        </apex:column>
+		        <apex:column >
+		            <apex:facet name="header">{!$Label.AdPoint_Invoicing_Address_Table_Col_AddressID}</apex:facet>
+		            <apex:outputText value="{!item.AddressID}" />
+		        </apex:column>
+		    </apex:pageBlockTable>
+	    </apex:pageBlock>
+
+		<apex:commandButton action="{!Back}" value="Back" id="theBackButton"/>
+	
+	</apex:form>
+</apex:page>

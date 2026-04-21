@@ -1,0 +1,7 @@
+<apex:page controller="Adpoint_VF_Controller">
+    <apex:iframe frameborder="false" height="800px" width="100%" 
+                src="{!PageBaseURL}/Booking/OrderDetail.aspx?OrderID={!$CurrentPage.parameters.OrderID }&nomenus=1" 
+                id="fraMain" 
+                scrolling="true"
+                />
+</apex:page>

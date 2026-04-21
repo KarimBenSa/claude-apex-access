@@ -1,0 +1,94 @@
+<apex:page controller="Adpoint_Book_Ads" sidebar="false">
+<script type="text/javascript" src="/canvas/sdk/js/31.0/canvas-all.js"/>
+<script type="text/javascript" src="//ajax.googleapis.com/ajax/libs/jquery/1.11.1/jquery.min.js" />
+<script type="text/javascript">
+(function(global) {
+  var module = function() {
+    function subscribe(event) {
+      Sfdc.canvas.parent.subscribe(event)
+    }
+    function unsubscribe(event) {
+      Sfdc.canvas.parent.unsubscribe(event)
+    }
+    function publish(event) {
+      Sfdc.canvas.parent.publish(event)
+    }
+    function resize(size, target) {
+      Sfdc.canvas.parent.resize(size, target)
+    }
+    return{subscribe:subscribe, unsubscribe:unsubscribe, publish:publish, resize:resize}
+  }();
+  global.Sfdc = global.Sfdc || {};
+  global.Sfdc.canvas = global.Sfdc.canvas || {};
+  global.Sfdc.canvas.controller = module
+})(this);
+
+    $j = jQuery.noConflict();
+    Sfdc.canvas(function() {
+        Sfdc.canvas.controller.subscribe({name : 'dataFromAdpoint', onData : function(e) {
+            console.log(e);
+            if(e.Operation == "MoveAdsBetweenOrders") {
+
+                bookAd(e.Operation, JSON.stringify(e.Order), JSON.stringify(e.AdList), e.Result);
+            }
+        }});
+    });
+
+    function goBack(){
+        if($j('.errorM3').length == 0) {
+            window.top.location = '{!returnURL}';
+        }
+    }
+
+    function goBackForce(){
+        if('{!returnURL}' != '') {
+            window.top.location = '{!returnURL}';
+        } else {
+            window.history.go(-1);
+        }
+    }
+</script>
+<apex:form >
+
+    <apex:pageMessages id="messages" escape="false"/>
+    <!--  {!CanvasParams}-->
+
+    <apex:outputPanel id="errorButtons" >
+        <apex:outputPanel rendered="{!showErrorButtons}">
+            <br />
+            <apex:commandButton value="Contact Administrator" action="{!messageAboutcontactAdmin}" rerender="messages, errorButtons"/>
+        </apex:outputPanel>
+    </apex:outputPanel>
+
+    <apex:pageBlock title="{!title}" rendered="{!displayCanvas != ''}" >
+            <!-- 'OrderID':'{!apOrderId}'  -->
+        <apex:canvasApp developerName="Adpoint" scrolling="yes" border="0" canvasId="newOrder" height="600px" width="100%" parameters="{!CanvasParams}"/>
+        <apex:pageBlockButtons location="bottom">
+            <apex:commandbutton rerender="messages" value="Close" onclick="goBackForce(); return false;" />
+        </apex:pageBlockButtons>
+    </apex:pageBlock>
+
+    <apex:commandbutton rerender="messages" value="Close" onclick="goBackForce(); return false;" rendered="{!displayCanvas == ''}"/>
+
+    <apex:actionFunction name="bookAd" action="{!bookAd}" rerender="messages,errorButtons" status="processing" oncomplete="goBack();">
+        <apex:param name="param0" assignTo="{!orderOperation}" value="" />
+        <apex:param name="param1" assignTo="{!newOrderFromAp}" value="" />
+        <apex:param name="param2" assignTo="{!newAdsFromAp}" value="" />
+        <apex:param name="param3" assignTo="{!AdResult}" value="" />
+    </apex:actionFunction>
+
+    <apex:actionStatus id="processing">
+        <apex:facet name="start">
+            <c:adpoint_status text="Processing..." />
+        </apex:facet>
+    </apex:actionStatus>
+  <!--
+<apex:pageBlock title="Book Ads"  >
+    <img class="imageCenter" src="http://testcanvas.cassacloud.com/booking.png"/>
+    <apex:pageBlockButtons location="top">
+            <apex:commandbutton rerender="messages" value="Close" onclick="history.go(-1); return false;" />
+    </apex:pageBlockButtons>
+</apex:pageBlock>
+-->
+</apex:form>
+</apex:page>

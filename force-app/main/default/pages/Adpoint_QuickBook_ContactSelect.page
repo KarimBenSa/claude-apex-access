@@ -1,0 +1,204 @@
+<apex:page controller="Adpoint_QuickBook_ContactSelect" showHeader="false" sidebar="false">
+    <apex:includeScript value="{!URLFOR($Resource.jQuery, '/js/jquery-1.6.1.min.js')}"/>
+    <apex:includeScript value="{!URLFOR($Resource.jQueryPostmessage, 'postmessage/jquery.ba-postmessage.js')}"/>
+    
+    <script type="text/javascript">
+        var $j = jQuery.noConflict();
+ 
+        var parent_domain = '{!JSENCODE($CurrentPage.parameters.parent_domain)}';
+ 
+        $j(document).ready(function() {
+            $j('input[id$=btnCloseModalDialog]').click(function(event) {
+                event.preventDefault();
+                closeModalDialog();
+            });
+             $j('input[id$=btnNewContact]').click(function(event) {
+                event.preventDefault();
+                newContact();
+            });
+        });
+         
+        function closeModalDialog() {
+            var cross_result = new Object();
+            cross_result.action = 'close_modal_dialog';
+            $j.postMessage(
+                cross_result,
+                parent_domain,
+                parent
+            );
+        }
+        
+        function newContact(){
+            var cross_result = new Object();
+            cross_result.action = 'booking_new_contact';
+            //cross_result.redirect_url = '{!URLNewContact}&saveURL=%2Fapex%2FAdpoint_Ads%3Faccid%3D{!accid}%26adtype%3D{!Adtype}%26po%3D'+$j('.poref').val();
+            //cross_result.redirect_url = '{!URLNewContact}&saveURL='+encodeURIComponent('/apex/Adpoint_Ads?accid={!accid}&adtype={!Adtype}&po='+$j('.poref').val()+'&currency='+$j('.[id$=currency]').val()+'&clientproduct='+$j('.[id$=clientProd]').val());
+            cross_result.redirect_url = '{!URLNewContact}&saveURL='+encodeURIComponent('/apex/Adpoint_Ads?accid={!accid}&adtype={!Adtype}&po='+$j('.poref').val()+'&currency=EUR&clientproduct=&newordername='+$j('.[id$=orderName]').val());
+         
+            $j.postMessage(
+                cross_result,
+                parent_domain,
+                parent
+            );
+        }
+        
+        function selectContact(ConId) {
+            //if($j('.poref').val() == ''){
+            //  alert('{!$Label.AdPoint_Please_populate_PO_Reference}');
+            //  return;
+            //}
+            var cross_result = new Object();
+            cross_result.action = 'booking_selected_contact';
+            console.log($j('.[name$=contractRadio]:checked').attr("tag"));
+            var contractId = encodeURIComponent($j('.[name$=contractRadio]:checked').attr("tag"));
+            if(contractId == 'undefined') {
+                contractId = '';
+            }
+		var PortfolioName = encodeURIComponent($j('.[name$=PortfolioName]').val());
+            
+            cross_result.redirect_url = '{!URLSelectedContact}&newid='+ConId+'&po='+$j('.poref').val()+'&currency=EUR&clientproduct=&newordername='+encodeURIComponent($j('.[id$=orderName]').val())+'&contractId='+contractId;
+         
+            $j.postMessage(
+                cross_result,
+                parent_domain,
+                parent
+            );
+        }
+        
+        function noEnter(ev) {
+            if (window.event && window.event.keyCode == 13 || ev.which == 13) {
+                return false;
+            }
+        }
+        
+        function selectedClientProd(){
+            $j('.Currencywrap').hide();
+            /*if($j('[id$=clientProd]').val() != ''){
+                $j('.Currencywrap').show();
+            }*/
+            if($j('[id$=orderName]').val() != ''){
+                $j('.Currencywrap').show();
+            }
+        }
+        
+    </script>
+    <style>
+        .mylink {cursor: pointer;}
+    </style>
+    
+<apex:form >
+<!-- <b>1. Client Product: </b> 
+    <apex:selectList value="{!selectedClientProduct}" size="1" id="clientProd" onchange="selectedClientProd();">
+        <apex:selectOptions value="{!pickListForClientProduct}" />
+    </apex:selectList><br />
+
+<div class="Currencywrap" style="display: none;">
+    <b>2. Currency: </b> 
+    <apex:selectList value="{!selectedCurrency}" size="1" id="currency">
+        <apex:selectOptions value="{!pickListForCurrency}" />
+    </apex:selectList><br />
+-->
+<!-- Order --> 
+<b>1. {!$Label.Adpoint_order_name}: </b>
+<apex:inputText value="{!newOrderName}" onKeyUp="selectedClientProd();" id="orderName"/>
+<br />
+<div class="Currencywrap" style="display: none;">
+    <!-- PO Reeference --> 
+    <div class="PORefwrap" style="">    
+        <b>2. {!$Label.Adpoint_PO_ref}: </b>
+        <apex:inputText value="{!POref}" onkeyPress="return noEnter(event);" styleClass="poref"/>
+        <br />
+		<!-- Portfolio --> 
+		<div class="Currencywrap" style="display: none;">
+			<b>3. {!$Label.AdPoint_Portfolio}: </b>
+			<apex:selectList value="{!selectedPortfolio}" size="1" id="PortfolioName">
+				<apex:selectOptions value="{!pickListForPortfolio}" />
+			</apex:selectList><br />
+		</div>
+        <!-- ContRact --> 
+        <div class="Contractwrap" style="">
+            <b>4. {!$Label.Adpoint_Select_Contract}:</b><br />
+            <apex:pageMessages id="contracts_messages" escape="false"/>
+            <br/>{!$Label.Adpoint_Select_Contract_Filter}:&nbsp;
+            <apex:inputText value="{!ContractsSearchString}" onkeyPress="return noEnter(event);" />
+            <apex:commandButton value="{!$Label.AdPoint_Go}" action="{!searchContracts}" rerender="contracts_result"/>
+            <br/>
+            <br/>
+            <apex:outputPanel styleclass="bRelatedList" id="contracts_result">
+            <span class="pbBody ">
+                <table class="list" cellspacing="0" cellpadding="0" border="0" width="99%">
+                     <thead class="rich-table-thead" >
+                          <tr class="headerRow" >
+                               <th colspan="1" scope="col" class="headerRow" >{!$Label.Adpoint_Contract_Name}</th >
+                               <th colspan="1" scope="col" class="headerRow" >{!$ObjectType.Contract.fields.Ref_No__c.Label}</th >
+                               <th colspan="1" scope="col" class="headerRow" >{!$ObjectType.Contract.fields.StartDate.Label}</th >
+                               <th colspan="1" scope="col" class="headerRow" >{!$ObjectType.Contract.fields.End_Date__c.Label}</th >
+                          </tr >
+                     </thead >
+                     <tbody >
+                          <apex:repeat value="{!lstContracts}" var="item" >
+                               <tr class="dataRow" onfocus="if (window.hiOn){hiOn(this);}" onblur="if (window.hiOff){hiOff(this);}" onmouseout="if (window.hiOff){hiOff(this);}" onmouseover="if (window.hiOn){hiOn(this);}" >
+                                    <td class="dataCell">
+                                        <input type="radio" name="contractRadio" tag="{!item.AdPoint_Id__c}"/>&nbsp;
+                                        <apex:outputtext value="{!item.AdPoint_Id__c}" />
+                                    </td >
+                                    <td class="dataCell">
+                                        <apex:outputField value="{!item.Ref_No__c}" />
+                                    </td>
+                                    <td class="dataCell">
+                                        <apex:outputField value="{!item.StartDate}" />
+                                    </td>
+                                    <td class="dataCell">
+                                        <apex:outputField value="{!item.End_Date__c}" />
+                                    </td>
+                               </tr >
+                          </apex:repeat>
+                     </tbody >
+                </table >
+                <b><apex:outputtext value="{!ContractsShowMessage}" escape="false" /></b>
+            </span>
+            </apex:outputPanel>
+            <br />
+            <!-- Contact --> 
+            <div class="Contwrap" style="">
+                <b>5. {!$Label.Adpoint_Select_Contact_for_this_Order}:</b><br />
+                <!-- <h1 style="font-size: 1.3em !important;">Contacts</h1> -->
+                <apex:pageMessages id="messages" escape="false"/>
+                <br />
+                {!$Label.Adpoint_Select_Contact_for_this_Order}:&nbsp;
+                <apex:inputText value="{!ContactsSearchString}" onkeyPress="return noEnter(event);" />
+                <apex:commandButton value="{!$Label.AdPoint_Go}" action="{!searchContacts}" rerender="result"/>
+                <br/>
+                <br/>
+                <apex:outputPanel styleclass="bRelatedList" id="result">
+                <span class="pbBody ">
+                    <table class="list" cellspacing="0" cellpadding="0" border="0" width="99%">
+                         <thead class="rich-table-thead" >
+                              <tr class="headerRow" >
+                                   <th colspan="1" scope="col" class="headerRow" >{!$Label.Adpoint_Contact_Name}</th >
+                              </tr >
+                         </thead >
+                         <tbody >
+                              <apex:repeat value="{!lstContacts}" var="item" >
+                                   <tr class="dataRow" onfocus="if (window.hiOn){hiOn(this);}" onblur="if (window.hiOff){hiOff(this);}" onmouseout="if (window.hiOff){hiOff(this);}" onmouseover="if (window.hiOn){hiOn(this);}" >
+                                        <td class="dataCell">
+                                            <a onclick="selectContact('{!item.Id}'); return false;" class="mylink">
+                                                <apex:outputtext value="{!item.Name}" />
+                                            </a>
+                                        </td >
+                                   </tr >
+                              </apex:repeat>
+                         </tbody >
+                    </table >
+                    <b><apex:outputtext value="{!ContactsShowMessage}" escape="false" /></b>
+                </span>
+                </apex:outputPanel>
+                <br />
+                <apex:commandButton id="btnNewContact" value="{!$Label.AdPoint_New_Contact}" />
+            </div>
+        </div>
+    </div>
+</div>
+<!-- <apex:commandButton id="btnCloseModalDialog" value="Close" style="margin-left: 245px;"/>-->
+</apex:form>
+</apex:page>

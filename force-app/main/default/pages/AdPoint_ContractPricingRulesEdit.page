@@ -1,0 +1,53 @@
+<apex:page controller="AdPoint_ContractPricingRulesEdit">
+	
+    <apex:pageMessages id="messages" escape="false"/>
+	
+	<apex:pageBlock title="Contract Pricing Rules">
+		<apex:pageBlockTable value="{!lstContractPricingRules}" var="item">
+			<apex:column >
+				<apex:facet name="header">Action</apex:facet>
+				<apex:outputLink value="/apex/AdPoint_ContractPricingRules?accid={!accid}&ContractID={!ContractID}&RuleSetID={!item.RuleSetID}" id="Edit">Edit</apex:outputLink>
+			</apex:column>
+			<apex:column >
+				<apex:facet name="header">Id</apex:facet>
+				<apex:outputText value="{!item.RuleSetID}" />
+			</apex:column>
+			<apex:column >
+				<apex:facet name="header">Name</apex:facet>
+				<apex:outputText value="{!item.Name}" />
+			</apex:column>
+			<apex:column >
+				<apex:facet name="header">Description</apex:facet>
+				<apex:outputText value="{!item.Description}" />
+			</apex:column>
+			<apex:column >
+				<apex:facet name="header">Priority</apex:facet>
+				<apex:outputText value="{!item.Priority}" />
+			</apex:column>
+			<apex:column >
+				<apex:facet name="header">Active</apex:facet>
+				<apex:outputText value="{!item.Active}" />
+			</apex:column>
+			<apex:column >
+				<apex:facet name="header">Subcontract Number</apex:facet>
+				<apex:outputText value="{!item.SubcontractNumber}" />
+			</apex:column>
+			<apex:column >
+				<apex:facet name="header">Publ Date From</apex:facet>
+				<apex:outputText value="{0,date,MM/dd/yyyy}"> <apex:param value="{!item.PublDateFrom}" /> </apex:outputText>
+			</apex:column>
+			<apex:column >
+				<apex:facet name="header">Publ Date To</apex:facet>
+				<apex:outputText value="{0,date,MM/dd/yyyy}"> <apex:param value="{!item.PublDateTo}" /> </apex:outputText>
+			</apex:column>
+			<apex:column >
+				<apex:facet name="header">Entry Date From</apex:facet>
+				<apex:outputText value="{0,date,MM/dd/yyyy}"> <apex:param value="{!item.EntryDateFrom}" /> </apex:outputText>
+			</apex:column>
+			<apex:column >
+				<apex:facet name="header">Entry Date To</apex:facet>
+				<apex:outputText value="{0,date,MM/dd/yyyy}"> <apex:param value="{!item.EntryDateTo}" /> </apex:outputText>
+			</apex:column>
+		</apex:pageBlockTable>
+	</apex:pageBlock>
+</apex:page>

@@ -1,0 +1,9 @@
+<apex:page standardController="Contract" extensions="Adpoint_Edit_Helper" sidebar="true" showHeader="true" action="{!doRedirect}">
+	<apex:pageMessages id="messages" escape="false" />
+	
+	<script>
+		function goBack(){
+			window.history.go(-1);
+		}
+	</script>
+</apex:page>

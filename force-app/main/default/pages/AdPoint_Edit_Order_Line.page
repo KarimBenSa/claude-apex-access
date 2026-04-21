@@ -1,0 +1,14 @@
+<apex:page controller="Adpoint_VF_Controller" showHeader="false"   >    
+
+
+        <apex:includescript value="{!URLFOR($Resource.jQuery,'/js/jquery-1.6.1.min.js')}"/>
+        <apex:iframe frameborder="false" height="800px" width="100%" 
+                src="{!PageBaseURL}/booking/AdOnline2.aspx?OrderID={!$CurrentPage.parameters.OrderID }&Pattern=2" 
+                id="fraMain2" 
+                scrolling="true"
+                />      
+                         
+      <!-- OrderID=&AdDisplayID={!$CurrentPage.parameters.AdDisplayID } -->
+      <c:AdPoint_Iframe_Resizer ></c:AdPoint_Iframe_Resizer>
+                
+</apex:page>

@@ -1,0 +1,10 @@
+<apex:page standardController="OpportunityLineItem" extensions="Adpoint_Delete_Helper" sidebar="true" showHeader="true">
+	<apex:pageMessages id="messages" escape="false" />
+	
+	<script>
+		function goBack(){
+			window.history.go(-1);
+		}
+	</script>
+	
+</apex:page>

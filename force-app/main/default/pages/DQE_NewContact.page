@@ -1,0 +1,181 @@
+<apex:page id="page" standardcontroller="Contact" extensions="DQE_NewContactExtension">
+    <style type="text/css">
+        .valid {
+            border-color: green;
+        }
+
+        .invalid {
+            border-color: red;
+        }
+
+        .addressInfoStyle {
+            width: 25%;
+        }
+    </style>
+    <script type="text/javascript">
+        function checkEmail(){
+            var email = document.getElementById("page:form:block:section1:itemEmail:email").value;
+            callCheckEmail(email);
+        }
+
+        function checkPhone(){
+            var phone = document.getElementById("page:form:block:section1:itemPhone:phone").value;
+            var accountName = document.getElementById("page:form:block:section1:accountName").value
+            callCheckPhone(phone, accountName);
+        }
+
+        function checkMobile(){
+            var mobile = document.getElementById("page:form:block:section1:itemMobile:mobile").value;
+            var accountName = document.getElementById("page:form:block:section1:accountName").value
+            callCheckMobile(mobile, accountName);
+        }
+
+        function disabledButton(){
+            console.log('disabledButton');
+            var saveTop = document.getElementById("page:form:block:blockButtons:save");
+            var saveBottom = document.getElementById("page:form:block:blockButtons:bottom:save");
+            saveTop.disabled = true;
+            saveTop.className = "btnDisabled btn";
+            saveBottom.disabled = true;
+            saveBottom.className = "btnDisabled btn";
+        }
+
+        function enabledButton(){
+            console.log('enableButton');
+            var saveTop = document.getElementById("page:form:block:blockButtons:save");
+            var saveBottom = document.getElementById("page:form:block:blockButtons:bottom:save");
+            saveTop.disabled = false;getAccountBillingAddress
+            saveTop.className = "btn";
+            saveBottom.disabled = false;
+            saveBottom.className = "btn";
+        }
+
+        function getAccountBillingAddress(){
+            /*var accountName = document.getElementById("page:form:block:section1:accountName").value;
+
+            if(accountName!=''){
+                callAccountBillingAddress(accountName);
+            }*/
+            var accountId = document.getElementById("page:form:block:section1:accountName_lkid").value
+            if(accountId!=''){
+                callAccountBillingAddress(accountId);
+            }
+
+        }
+
+        function setAccountBillingAddress(){
+            var billingAddress = (document.getElementById("page:form:block:pgblsec_AddressInfo:outtxt_MailingAddress").innerHTML).split("####");
+
+            document.getElementById("page:form:block:pgblsec_AddressInfo:pgblsecitm_MailingStreet:intxt_MailingStreet").value = billingAddress[0];
+            document.getElementById("page:form:block:pgblsec_AddressInfo:pgblsecitm_MailingPostalCode:intxt_MailingPostalCode").value = billingAddress[1];
+            document.getElementById("page:form:block:pgblsec_AddressInfo:pgblsecitm_MailingCity:intxt_MailingCity").value = billingAddress[2];
+            document.getElementById("page:form:block:pgblsec_AddressInfo:pgblsecitm_MailingCountry:intxt_MailingCountry").value = billingAddress[3];
+        }
+
+        window.onload = function() {getAccountBillingAddress();};
+
+    </script>
+    <apex:form id="form">
+        <apex:actionfunction name="callCheckEmail" action="{!checkEmail}" rerender="msg, emailPanel" immediate="true" oncomplete="enabledButton();">
+            <apex:param name="email" assignto="{!email}" value="" />
+        </apex:actionfunction>
+        <apex:actionfunction name="callCheckPhone" action="{!checkPhone}" rerender="msg, phonePanel" immediate="true" oncomplete="enabledButton();">
+            <apex:param name="phone" assignto="{!phone}" value="" />
+            <apex:param name="accountName" assignto="{!accountName}" value="" />
+        </apex:actionfunction>
+        <apex:actionfunction name="callCheckMobile" action="{!checkMobile}" rerender="msg, mobilePanel" immediate="true" oncomplete="enabledButton();">
+            <apex:param name="mobile" assignto="{!mobile}" value="" />
+            <apex:param name="accountName" assignto="{!accountName}" value="" />
+        </apex:actionfunction>
+        <apex:actionfunction name="callAccountBillingAddress" action="{!accountBillingAddress}" rerender="outtxt_MailingAddress" immediate="true" oncomplete="setAccountBillingAddress();">
+            <apex:param name="accountName" assignto="{!accountId}" value="" />
+        </apex:actionfunction>
+        <apex:pageblock id="block" title="{!$Label.Contact_Edit}">
+            <apex:pageblockbuttons id="blockButtons">
+                <apex:commandbutton id="save" action="{!save}" value="{!$Label.DQE_Save_Button}" />
+                <apex:commandbutton action="{!cancel}" value="{!$Label.DQE_Cancel_Button}" />
+            </apex:pageblockbuttons>
+            <apex:pagemessages id="msg" escape="false" />
+            <apex:pageblocksection id="section1" title="{!$Label.Contact_Information}" columns="2">
+                <apex:pageblocksectionitem >
+                    <apex:outputtext value="{!$Label.First_Name}" />
+                    <apex:pageblocksectionitem >
+                        <apex:inputfield value="{!Contact.Salutation}" />
+                        <apex:inputfield value="{!Contact.FirstName}" />
+                    </apex:pageblocksectionitem>
+                </apex:pageblocksectionitem>
+                <apex:pageblocksectionitem id="itemEmail">
+                    <apex:outputtext value="{!$Label.Email}" />
+                    <apex:outputpanel id="emailPanel">
+                        <apex:inputfield id="email" value="{!Contact.Email}" styleclass="{!IF(emailValidateDQE, 'valid', 'invalid')}" onfocus="disabledButton();" onblur="checkEmail();" />
+                    </apex:outputpanel>
+                </apex:pageblocksectionitem>
+                <apex:inputfield value="{!Contact.LastName}" />
+                <apex:pageblocksectionitem id="itemPhone">
+                    <apex:outputtext value="{!$Label.Phone}" />
+                    <apex:outputpanel id="phonePanel">
+                        <apex:inputfield id="phone" value="{!Contact.Phone}" styleclass="{!IF(phoneValidateDQE, 'valid', 'invalid')}" onfocus="disabledButton();" onblur="checkPhone();" />
+                    </apex:outputpanel>
+                </apex:pageblocksectionitem>
+                <apex:inputfield id="accountName" value="{!Contact.AccountId}" onblur="checkPhone(); checkMobile();" required="true" onchange="getAccountBillingAddress()" />
+                <apex:pageblocksectionitem id="itemMobile">
+                    <apex:outputtext value="{!$Label.Mobile}" />
+                    <apex:outputpanel id="mobilePanel">
+                        <apex:inputfield id="mobile" value="{!Contact.MobilePhone}" styleclass="{!IF(mobileValidateDQE, 'valid', 'invalid')}" onfocus="disabledButton();" onblur="checkMobile();" />
+                    </apex:outputpanel>
+                </apex:pageblocksectionitem>
+                <apex:inputfield value="{!Contact.Title}" />
+                <apex:pageblocksectionitem id="itemCiblageSync">
+                    <apex:outputtext value="{!$ObjectType.Contact.fields.Ciblage_Sync__c.Label}" />
+                    <apex:outputpanel id="CiblageSyncPanel">
+                        <apex:inputfield value="{!Contact.Ciblage_Sync__c}" />
+                    </apex:outputpanel>
+                </apex:pageblocksectionitem>
+                <apex:inputfield value="{!Contact.Service__c}" />
+                <apex:pageblocksectionitem id="itemCiblagePreferredContact">
+                    <apex:outputtext value="{!$ObjectType.Contact.fields.Ciblage_Preferred_Contact__c.Label}" />
+                    <apex:outputpanel id="CiblagePrefContactPanel">
+                        <apex:inputfield value="{!Contact.Ciblage_Preferred_Contact__c}" />
+                    </apex:outputpanel>
+                </apex:pageblocksectionitem>
+                <apex:inputfield value="{!Contact.REF_Function_MKT__c}" />
+                <div></div>
+                <apex:inputfield value="{!Contact.Status__c}" />
+            </apex:pageblocksection>
+            <apex:pageblocksection id="pgblsec_AddressInfo" title="{!$Label.Address_Information}" columns="1">
+                <apex:pageblocksectionitem id="pgblsecitm_MailingStreet">
+                    <apex:outputtext value="{!$ObjectType.Contact.Fields.MailingStreet.Label}" />
+                    <apex:outputpanel id="outpnl_MailingStreet">
+                        <apex:inputtext id="intxt_MailingStreet" value="{!strMailingStreet}" styleclass="addressInfoStyle" />
+                    </apex:outputpanel>
+                </apex:pageblocksectionitem>
+                <apex:pageblocksectionitem id="pgblsecitm_MailingPostalCode">
+                    <apex:outputtext value="{!$ObjectType.Contact.Fields.MailingPostalCode.Label}" />
+                    <apex:outputpanel id="outpnl_MailingPostalCode">
+                        <apex:inputtext id="intxt_MailingPostalCode" value="{!strMailingPostalCode}" styleclass="addressInfoStyle" />
+                    </apex:outputpanel>
+                </apex:pageblocksectionitem>
+                <apex:pageblocksectionitem id="pgblsecitm_MailingCity">
+                    <apex:outputtext value="{!$ObjectType.Contact.Fields.MailingCity.Label}" />
+                    <apex:outputpanel id="outpnl_MailingCity">
+                        <apex:inputtext id="intxt_MailingCity" value="{!strMailingCity}" styleclass="addressInfoStyle" />
+                    </apex:outputpanel>
+                </apex:pageblocksectionitem>
+                <apex:pageblocksectionitem id="pgblsecitm_MailingCountry">
+                    <apex:outputtext value="{!$ObjectType.Contact.Fields.MailingCountry.Label}" />
+                    <apex:outputpanel id="outpnl_MailingCountry">
+                        <apex:inputtext id="intxt_MailingCountry" value="{!strMailingCountry}" styleclass="addressInfoStyle" />
+                    </apex:outputpanel>
+                </apex:pageblocksectionitem>
+                <apex:outputtext id="outtxt_MailingAddress" value="{!strMailingStreet}####{!strMailingPostalCode}####{!strMailingCity}####{!strMailingCountry}" style="visibility: hidden;" />
+            </apex:pageblocksection>
+            <apex:pageblocksection title="{!$Label.Additional_Information}" columns="2">
+                <apex:inputcheckbox value="{!Contact.InvoicingContact__c}" />
+                <apex:inputfield value="{!Contact.Interest_Centers__c}" />
+                <apex:inputfield value="{!Contact.Call_Origin__c}" />
+                <div></div>
+                <apex:inputfield value="{!Contact.Representative__c}" />
+            </apex:pageblocksection>
+        </apex:pageblock>
+    </apex:form>
+</apex:page>

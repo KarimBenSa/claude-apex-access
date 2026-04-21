@@ -1,0 +1,112 @@
+<apex:page controller="Adpoint_ContractPricingRules" sidebar="false">
+<script type="text/javascript" src="/canvas/sdk/js/31.0/canvas-all.js"/>
+<script type="text/javascript" src="//ajax.googleapis.com/ajax/libs/jquery/1.11.1/jquery.min.js" />
+<script type="text/javascript">
+(
+	function(global) {
+		var module = function() {
+		    function subscribe(event) {
+		      Sfdc.canvas.parent.subscribe(event)
+		    }
+		    function unsubscribe(event) {
+		      Sfdc.canvas.parent.unsubscribe(event)
+		    }
+		    function publish(event) {
+		      Sfdc.canvas.parent.publish(event)
+		    }
+		    function resize(size, target) {
+		      Sfdc.canvas.parent.resize(size, target)
+		    }
+		    return{subscribe:subscribe, unsubscribe:unsubscribe, publish:publish, resize:resize}
+  		}();
+ 
+		global.Sfdc = global.Sfdc || {};
+		global.Sfdc.canvas = global.Sfdc.canvas || {};
+		global.Sfdc.canvas.controller = module
+	}
+)(this);
+  
+  console.log('aaa');
+  $j = jQuery.noConflict();
+  
+  Sfdc.canvas(function() {
+    Sfdc.canvas.controller.subscribe({name : 'dataFromAdpoint', onData : function(e) {
+        if(e.Operation == "EditPricingRule") {
+            console.log(e);
+            processAdPointResult(e.Operation, e.Result);
+        }
+    }});
+  });
+    
+  var canGoAway = false;
+  
+  function goBack(){
+      if($j('.errorM3').length == 0) {
+          goToURL('{!returnURL}');
+      }
+  }
+
+  function goBackForce(){
+      canGoAway = true;
+      if('{!returnURL}' != '') {
+          goToURL('{!returnURL}');
+      } else {
+          window.history.go(-1);
+      }
+  }
+
+  function goToURL(newUrl){
+      canGoAway = true;
+      window.top.location = newUrl;
+  }
+</script>
+<apex:form >
+    <apex:pageMessages id="messages" escape="false"/>
+
+    <apex:outputPanel id="errorButtons" >
+        <apex:outputPanel rendered="{!showErrorButtons}">
+            <br/>
+            <apex:outputPanel styleClass="retryButton" >
+	            <apex:commandButton value="Try it again" action="{!doNothing}" onclick="retryIt();" rerender="nothing"/>&nbsp;&nbsp;&nbsp;
+            </apex:outputPanel>
+            <apex:commandButton value="Contact Administrator" action="{!messageAboutcontactAdmin}" rerender="messages, errorButtons"/>
+            <script>
+                $j('.bPageBlock').hide();
+                var retryURL = '{!RetryURL}';
+                if(retryURL == ''){
+                    $j('.retryButton').hide();
+                }
+                function retryIt(){
+                    goToURL(retryURL);
+                }
+            </script>
+        </apex:outputPanel>
+    </apex:outputPanel>
+    
+	<!-- PageBlock to show in ShowCanvas mode -->
+    <apex:pageBlock title="{!PageTitle}" rendered="{!displayMode == 'ShowCanvas'}" >
+        <apex:canvasApp developerName="Adpoint" scrolling="yes" border="0" canvasId="newOrder" height="600px" width="100%" parameters="{!CanvasParams}"/>
+        <script>
+             window.onbeforeunload = function(e) {
+                if(!canGoAway){
+                    return 'If you made any changes, please click on Save or Back button otherwise all changes will be lost.';
+                }
+             };
+        </script>
+    </apex:pageBlock>
+
+    <apex:commandbutton rerender="messages" value="Close" onclick="goBackForce(); return false;" rendered="{!displayMode == ''}"/>
+
+    <apex:actionFunction name="processAdPointResult" action="{!processAdPointResult}" rerender="messages,errorButtons" status="processing" oncomplete="goBack();">
+        <apex:param name="param0" assignTo="{!ResultOperation}" value="" />
+        <apex:param name="param2" assignTo="{!AdPointResult}" value="" />
+    </apex:actionFunction>
+
+    <apex:actionStatus id="processing">
+	    <apex:facet name="start">
+	        <c:adpoint_status text="Processing..." />
+	    </apex:facet>
+    </apex:actionStatus>
+    <apex:outputPanel id="nothing" />
+</apex:form>
+</apex:page>

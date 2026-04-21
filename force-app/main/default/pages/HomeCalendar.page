@@ -1,0 +1,2 @@
+<apex:page action="{!URLFOR('/00U/c?cType=2&md2=' & TEXT(MOD(FLOOR((TODAY() - DATEVALUE('2016-01-01'))/7),52)+1) & '&md0=' & TEXT(YEAR(TODAY())) & '&isdtp=vw')}" sidebar="false" showHeader="false">
+</apex:page>

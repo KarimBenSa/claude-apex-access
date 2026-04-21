@@ -1,0 +1,26 @@
+<apex:page standardController="Account"  extensions="Adpoint_VF_Controller" showHeader="true"  tabStyle="account">
+
+    <apex:includescript value="{!URLFOR($Resource.jQuery,'/js/jquery-1.6.1.min.js')}"/>
+
+    <apex:iframe rendered="{!Account.Adpoint_Id__c != null}"
+            src="{!PageBaseURL}/crm/CustomerPageService.aspx?Component=OR&CustID={!Account.Adpoint_Id__c}" 
+            width="100%" 
+            height="100px" 
+            frameborder="false"
+            scrolling="true" />
+            
+     <apex:outputPanel rendered="{! ISBLANK(Account.AdPoint_Id__c)}">Account not syncronised with Adpoint</apex:outputPanel> 
+
+<script type="text/javascript" language="javascript"> 
+    $(document).ready(function() {
+    
+      $('iframe').css('height', ($(window).height()) +'px');
+      $('iframe').parent().css('height',($('iframe').css('height') + 20) + 'px');
+      
+    });
+
+
+</script>
+
+
+</apex:page>

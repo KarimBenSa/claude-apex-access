@@ -1,0 +1,2 @@
+<apex:page action="{!URLFOR('/01Zb0000000DLmv?isdtp=vw')}" sidebar="false" showHeader="false">
+</apex:page>

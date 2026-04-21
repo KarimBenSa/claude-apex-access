@@ -1,0 +1,48 @@
+<apex:page controller="Adpoint_Ads" sidebar="false">
+<script type='text/javascript' src="{!URLFOR($Resource.jQuery_1_9_1,'/js/jquery-1.9.1.js')}"></script>
+<style type="text/css">
+.disp{
+}
+.label{
+  float: left;
+  width: 100px;
+  font-weight: bold;
+}
+</style>
+
+ <apex:form >
+        <apex:pageBlock >
+        <div class = 'disp'>
+                <apex:outputPanel >
+                	<apex:outputText value="AdResult:" styleclass="label"/>
+	                <apex:inputText value="{!AdResult}" id="defaultOk" html-readonly="true" /> <br/>
+	                <br/>
+	                <apex:outputText value="WhatIsEdited:" styleclass="label"/>
+	                <apex:inputText value="{!WhatIsEdited}" id="defaultOli" html-readonly="true" /> <br/>
+	                <br/>
+	                <apex:outputText value="OpportunityId:" styleclass="label"/>
+	               	<apex:inputText value="{!oppid}" id="Oppid" /> <br/>
+	               	<br/>
+	               	<apex:outputText value="Json:" styleclass="label"/>
+	                <apex:inputTextarea id="newDesc" value="{!newAds}" rows="10" cols="150"/> <br/>
+	                <br/>
+	                <apex:outputText value=" " styleclass="label"/>
+	                <apex:commandButton action="{!upsertAd}" value="Check Json" /> <br/>
+	                <br/>
+	                <br/>
+        		</apex:outputPanel>
+        		<apex:outputPanel >
+        			<apex:outputText value="Error Message:" styleclass="label"/>
+        			<apex:outputText value="{!adminErrorMessage}" id="ErrorMessage" /> <br/>
+        		</apex:outputPanel>
+
+         </div>
+        </apex:pageBlock>
+ </apex:form>
+ <script type="text/javascript">
+	$j = jQuery.noConflict();
+	$j('[id$=defaultOk]').val('OK');
+	$j('[id$=defaultOli]').val('Oli');
+
+  </script>
+</apex:page>

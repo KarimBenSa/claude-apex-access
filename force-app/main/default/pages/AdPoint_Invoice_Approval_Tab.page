@@ -1,0 +1,8 @@
+<apex:page controller="Adpoint_VF_Controller" sidebar="false" >
+
+    <apex:includescript value="{!URLFOR($Resource.jQuery,'/js/jquery-1.6.1.min.js')}"/>
+    <iframe src="{!PageBaseURL}/Finance/InvoiceApprovals.aspx?init=1&Modul=P" width="100%" height="800px" frameborder="0" />
+    
+      <c:AdPoint_Iframe_Resizer ></c:AdPoint_Iframe_Resizer>
+    
+</apex:page>

@@ -1,0 +1,44 @@
+<apex:page standardController="Account" standardStylesheets="false" applyHtmlTag="false" showHeader="false" renderAs="html">
+    
+    <head>
+        <style type="text/CSS">
+           .button {
+                   background-color: #0176d3;
+        color: #FFFFFF;
+       padding: 10px;
+        border-radius: 20px;
+        -moz-border-radius: 20px;
+        -webkit-border-radius: 5px;
+        margin:10px;
+        text-decoration:none; 
+        font-family:"Helvetica Neue",Helvetica, Arial,sans-serif;
+    }
+    
+    .small-btn {
+      
+        width: 120px;
+        height: 80px;
+    }
+    
+    .medium-btn {
+       
+        width: 120px;
+        height: 80px;
+    }
+    
+    .big-btn {
+    background-color: #red;
+        width: 120px;
+        height: 80px;
+    }
+        </style>
+    </head>
+
+    <body>
+<a href="/lightning/r/{!Account.id}/related/Cases/view?ws=%2Flightning%2Fr%2FAccount%{!Account.id}%2Fview"  class="button small-btn">Requêtes</a>
+<a href="/lightning/r/00O7R000007XFsaUAG/view?fv0={!Account.id}" class="button big-btn">Commentaires requêtes</a>
+<a href="https://nlmaker.sudpresse.be/ncs/cx-cs.php?reload_user=&reload_country=BE" class="button medium-btn">Communications</a>
+          
+
+    </body>
+</apex:page>

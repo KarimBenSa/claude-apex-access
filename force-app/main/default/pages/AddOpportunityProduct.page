@@ -1,0 +1,149 @@
+<apex:page standardController="Opportunity" extensions="AddOpportunityProductController">
+    <apex:includeScript value="https://ajax.googleapis.com/ajax/libs/jquery/1.7.2/jquery.min.js" />
+    <apex:includeScript value="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.10.6/moment-with-locales.min.js" />
+    
+    <apex:stylesheet value="{!URLFOR($Resource.EasyAddProduct, '/CSS/easyaddproduct.css')}"/>
+    <apex:includeScript value="{!URLFOR($Resource.EasyAddProduct, '/JS/easyaddproduct.js')}"/>
+    
+    <apex:sectionHeader title="Sélection du produit pour" subtitle="{!opp.Name}"/>
+    <apex:pageMessages />
+    <apex:form id="form01"> 
+        <apex:pageBlock mode="edit" id="pb" rendered="{!OR(NOT(mediaTypeSelected),productsSelected)}">
+            <apex:pageBlockButtons >
+                <apex:commandButton value="Sélectionner"  action="{!selectproducts}" rendered="{!NOT(productsSelected)}"/>
+                <apex:commandButton value="Enregistrer"  action="{!save}" rendered="{!productsSelected}"/>
+                <apex:commandButton value="Annuler"  action="{!cancel}" immediate="true"/>
+            </apex:pageBlockButtons>    
+            <apex:pageBlockSection columns="1" rendered="{!NOT(productsSelected)}" title="Produits les plus utilisés">
+                <apex:pageBlockTable value="{!products}" var="product">
+                    <apex:column styleClass="small_column" headerClass="small_column" >
+                        <apex:facet name="header"></apex:facet>
+                        <apex:inputCheckbox value="{!product.selected}" />
+                    </apex:column>
+                    <apex:column >
+                        <apex:facet name="header">Nom du produit</apex:facet>                        
+                        <apex:outputLink value="{!$Site.BaseUrl}/{!product.product2Id }">{!product.name}</apex:outputLink>
+                    </apex:column> 
+                    <apex:column >
+                        <apex:facet name="header">Type Média</apex:facet>                        
+                        <apex:outputLink value="{!$Site.BaseUrl}/{!product.product2Id }">{!product.mediaType}</apex:outputLink>
+                    </apex:column>                     
+                </apex:pageBlockTable>
+            </apex:pageBlockSection>
+            <apex:pageBlockSection columns="1"  rendered="{!productsSelected}">
+                <apex:pageBlockTable value="{!selectedProducts}" var="selectedproduct">
+                    <apex:column >
+                        <apex:facet name="header">Nom du produit</apex:facet>                        
+                        <apex:outputText value="{!selectedproduct.name}" />
+                    </apex:column>
+                    <apex:column >
+                        <apex:facet name="header">Description de la ligne</apex:facet>                        
+                        <apex:inputField value="{!selectedproduct.oppLineItem.Description}" />
+                    </apex:column> 
+                    <apex:column onclick="showDialog('{!selectedproduct.product2Id}', '');">
+                        <apex:facet name="header">Mois de Communication</apex:facet>                        
+                        <apex:inputField value="{!selectedproduct.oppLineItem.Start_Date__c}" style="display:none;" styleClass="{!selectedproduct.product2Id & '_start_date'}" showDatePicker="false" />
+                        <input type="text" value="" disabled="disabled" class="{!selectedproduct.product2Id & '_start_date_disp'}" />
+                    </apex:column>  
+                    <apex:column >
+                        <apex:facet name="header">Quantité</apex:facet>                        
+                        <apex:inputText value="{!selectedproduct.quantity}" styleClass="{!selectedproduct.product2Id & 'quantity'}" />
+                    </apex:column>      
+                    <apex:column >
+                        <apex:facet name="header">Prix de vente</apex:facet>                        
+                        <apex:inputField value="{!selectedproduct.oppLineItem.UnitPrice}" />
+                    </apex:column>                                                         
+                </apex:pageBlockTable>
+            </apex:pageBlockSection>  
+        </apex:pageBlock>
+        <apex:pageBlock mode="edit" id="pb2" rendered="{!NOT(productsSelected)}">
+            <apex:pageBlockButtons >
+                <apex:commandButton value="Sélectionner"  action="{!selectproducts}" rendered="{!mediaTypeSelected}"/>
+                <apex:commandButton value="Annuler"  action="{!cancel}" immediate="true" rendered="{!mediaTypeSelected}"/>
+            </apex:pageBlockButtons>    
+            <apex:pageBlockSection columns="1" title="Types Médias" rendered="{!NOT(mediaTypeSelected )}">
+                <apex:pageBlockTable value="{!mediatypes}" var="mediatype">
+                    <apex:column >
+                        <apex:facet name="header">Type Média</apex:facet>                        
+                            <apex:commandLink value="{!mediatype}" action="{!processLinkClick}">
+                            <apex:param name="mtype"  value="{!mediatype}" assignTo="{!selectedMediaType}"/>
+                            </apex:commandLink>
+                    </apex:column> 
+                                       
+                </apex:pageBlockTable>
+            </apex:pageBlockSection>
+            <apex:pageBlockSection columns="1" rendered="{!mediaTypeSelected}" title="Produits du Type Média">
+                <apex:pageBlockSectionItem >
+                    <apex:outputText >Filtre</apex:outputText>
+                    <input type="text" id="dynamic_filter" />
+                </apex:pageBlockSectionItem>                
+                <apex:pageBlockTable id="products_mediatype_table" value="{!productsMediaType}" var="product">
+                    <apex:column styleClass="small_column" headerClass="small_column" >
+                        <apex:facet name="header"></apex:facet>
+                        <apex:inputCheckbox value="{!product.selected}" />
+                    </apex:column>
+                    <apex:column >
+                        <apex:facet name="header">Nom du produit</apex:facet>                        
+                        <apex:outputLink value="{!$Site.BaseUrl}/{!product.product2Id }">{!product.name}</apex:outputLink>
+                    </apex:column> 
+                    <apex:column >
+                        <apex:facet name="header">Media Type</apex:facet>                        
+                        <apex:outputLink value="{!$Site.BaseUrl}/{!product.product2Id }">{!product.mediaType}</apex:outputLink>
+                    </apex:column>                     
+                </apex:pageBlockTable>
+                <script type="text/javascript">
+                jQuery(window).keydown(function(event){
+                    if(event.keyCode == 13) {
+                        event.preventDefault();
+                        return false;
+                    }
+                });
+                jQuery("#dynamic_filter").keyup(function(event){
+                    var filter_val = jQuery("#dynamic_filter").val();
+                    if(filter_val.length>2) {
+                        jQuery("[id$='products_mediatype_table'] tr").each(function() {
+                            if(jQuery(this).find("td").length) {
+                                var product_name = jQuery(this).find("td").eq(1).text();
+                                if(product_name.toUpperCase().indexOf(filter_val.toUpperCase())===-1) {
+                                    jQuery(this).hide();
+                                } else if(jQuery(this).is(":hidden")) {
+                                    jQuery(this).show();
+                                }
+                            }
+                        });
+                    } else if(jQuery("[id$='products_mediatype_table'] tr:hidden").length) {
+                        jQuery("[id$='products_mediatype_table'] tr:hidden").each(function() {
+                        	jQuery(this).show();
+                        });
+                    }
+                });     
+                </script>                  
+            </apex:pageBlockSection>            
+            <apex:pageBlockSection columns="1"  rendered="{!productsSelected}">
+                <apex:pageBlockTable value="{!selectedProducts}" var="selectedproduct">
+                    <apex:column >
+                        <apex:facet name="header">Product Name</apex:facet>                        
+                        <apex:outputText value="{!selectedproduct.name}" />
+                    </apex:column>
+                    <apex:column >
+                        <apex:facet name="header">Description de la ligne</apex:facet>                        
+                        <apex:inputField value="{!selectedproduct.oppLineItem.Description}" />
+                    </apex:column> 
+                    <apex:column onclick="showDialog('{!selectedproduct.product2Id}', '');">
+                        <apex:facet name="header">Mois de Communication</apex:facet>                        
+                        <apex:inputField value="{!selectedproduct.oppLineItem.Start_Date__c}" style="display:none;" styleClass="{!selectedproduct.product2Id & '_start_date'}" showDatePicker="false" />
+                        <input type="text" value="" disabled="disabled" class="{!selectedproduct.product2Id & '_start_date_disp'}" />
+                    </apex:column>                                         
+                    <apex:column >
+                        <apex:facet name="header">Quantité</apex:facet>                        
+                        <apex:inputText value="{!selectedproduct.quantity}" />
+                    </apex:column>      
+                    <apex:column >
+                        <apex:facet name="header">Prix de vente</apex:facet>                        
+                        <apex:inputField value="{!selectedproduct.oppLineItem.UnitPrice}" />
+                    </apex:column>                                                         
+                </apex:pageBlockTable>
+            </apex:pageBlockSection>  
+        </apex:pageBlock>        
+    </apex:form> 
+</apex:page>

@@ -1,0 +1,271 @@
+<!--
+ - Created by ridouane on 13-07-17.
+ -  @since 13-07-2017
+ VF page used to search info about enterprise by name or siret using webservice DQE.
+-->
+
+<apex:page id="DqeSearchEntreprise" controller="DqeSearchEntrepriseController" standardStylesheets="false" >
+    <head>
+        <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+        <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+        <script>
+        j$ = jQuery.noConflict();
+        j$(document).ready(function () {
+                j$( "html" ).find('.dataRow').removeClass('dataRow');
+                   //remove highlight on table for popup
+                //disable button radio if company already exist in SF.
+                j$("input[type=radio][checkable=false]").each(function() {
+                            j$( this ).attr('disabled', true);
+                            });
+                });
+
+        </script>
+    </head>
+
+    <style>
+        .detailList tr td {
+            border-bottom: 0px !important
+        }
+        body{
+            font-size : 12px !important ;
+        }
+        .labelheight{
+            line-height: 2px ;
+        }
+        .styleLine{
+            border-top: 2px solid #8c8b8b !important;
+        }
+        .btn:focus {
+  outline: none;
+}
+
+    </style>
+
+<script type="text/javascript">
+    function changeValue(radioButton) {
+        var chk = document.getElementsByClassName('myChk');
+        for (var i=0; i<chk.length; i++) {
+            if(radioButton.value == chk[i].value) {
+                chk[i].checked = true;
+            } else {
+                chk[i].checked = false;
+            }
+        }
+    }
+
+    function radioChecked(id){
+        saveSearchRef(id);
+    }
+</script>
+
+
+    <apex:form >
+        <apex:actionFunction name="saveSearchRef" action="{!saveSearchRef}" reRender="DqeSearchEntreprise">
+            <apex:param name="searchRef" assignTo="{!searchRef}" value=""/>
+        </apex:actionFunction>
+        <apex:pageBlock title="{!$Label.Dqe_Search} {!$Label.Dqe_Enterprise}">
+            <apex:pageBlockSection title="{!$Label.Dqe_Search}" columns="1" collapsible="false"  >
+                <apex:outputLabel value="&nbsp;" escape="false" styleClass="labelheight" >  </apex:outputLabel>
+                <apex:outputLabel value="{!$Label.Dqe_Dpt_Zip}"  styleClass="labelheight" for="zip"/>
+                <apex:inputText value="{!zip}" style="width:200px"  id="zip" />
+                <apex:outputLabel value="{!$Label.Dqe_Company_Name}" styleClass="labelheight"  for="name"/>
+                <apex:inputText value="{!name}" style="width:200px" id="name" />
+                <apex:commandButton value="{!$Label.Dqe_Search_By_Name}" action="{!searchByName}" />
+
+                <hr size="10" class="styleLine"> </hr>
+
+                <apex:outputLabel value="SIRET" for="siret" styleClass="labelheight" />
+                <apex:inputText value="{!siret}" style="width:200px" id="siret" />
+                <apex:commandButton value="{!$Label.Dqe_Search_By_Siret}" action="{!searchByNumber}"  />
+            </apex:pageBlockSection>
+
+            <apex:pageBlockSection title="{!$Label.Dqe_Results} Salesforce" columns="1" collapsible="false" rendered="{!isBeginSearch}" >
+
+
+                <apex:pageBlockTable id="resultSalesforce" value="{!resultSalesforce}" var="company" align="center" >
+
+                    <apex:column id="nameCol" headerValue="{!$Label.Dqe_Company_Name}" >
+                        <apex:outputLink value="/{!company.ID}" target="_blank" >
+                            <apex:outputText value="{!company.Name}">
+                            </apex:outputText>
+                        </apex:outputLink>
+
+                    </apex:column>
+
+                    <apex:column value="{!company.BillingPostalCode}" id="zipCol" headerValue="{!$Label.Dqe_Postal_code}"/>
+                    <apex:column value="{!company.BillingCity}" id="cityCol" headerValue="{!$Label.Dqe_City}"/>
+                </apex:pageBlockTable>
+                <apex:outputPanel rendered="{!(resultSalesforce.size = 0)}" >
+                        {!$Label.Dqe_None_Result}
+                </apex:outputPanel>
+
+            </apex:pageBlockSection>
+
+            <apex:pageBlockSection title="{!$Label.DQE_Proposition}" columns="1" collapsible="false" rendered="{!isBeginSearch}" >
+                <apex:pageBlockTable id="resultDQE" value="{!resultDQE}" var="dqe" align="center" >
+                    <apex:column value="{!dqe.CompanyName}" id="nameDQECol" headerValue="{!$Label.Dqe_Company_Name}"/>
+                    <apex:column value="{!dqe.ZIP_Code}" id="zipDQECol" headerValue="{!$Label.Dqe_Postal_code}"/>
+                    <apex:column value="{!dqe.Locality}" id="LocalityDQECol" headerValue="{!$Label.Dqe_City}"/>
+                    <apex:column headerValue="{!$Label.Dqe_Visualize}" id="visualize" >
+
+                        <button type="button" class="btn btn-info btn-primary btn-lg" data-toggle="modal" data-target="#myModal{!dqe.SEARCH_REF}">{!$Label.Dqe_Visualize}</button>
+                        <apex:pageBlock id="hiddenBlock" rendered="false"></apex:pageBlock>
+                    </apex:column>
+                    <apex:column headerValue="" id="myModal" >
+                        <!-- Modal -->
+                        <div class="modal fade" id="myModal{!dqe.SEARCH_REF}" role="dialog">
+                            <div class="modal-dialog">
+                                <!-- Modal content-->
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <button type="button" class="close" data-dismiss="modal">&times;</button>
+                                        <h4 class="modal-title">{!$label.Dqe_Enterprise}</h4>
+                                    </div>
+
+                                    <div class="modal-body">
+                                        <table class="table table-striped" style="width:100%">
+                                            <thead>
+                                            <tr>
+                                                <th></th>
+                                                <th></th>
+                                            </tr>
+                                            </thead>
+
+                                            <tbody>
+                                            <tr>
+                                                <td>SEARCH_REF</td>
+                                                <td>{!dqe.SEARCH_REF}</td>
+                                            </tr>
+                                            <tr>
+                                                <td>CompanyCName</td>
+                                                <td>{!dqe.CompanyCName}</td>
+                                            </tr>
+                                            <tr>
+                                                <td>LegalStructureLabel</td>
+                                                <td>{!dqe.LegalStructureLabel}</td>
+                                            </tr>
+                                            <tr>
+                                                <td>IncorporationDate</td>
+                                                <td>{!dqe.IncorporationDate}</td>
+                                            </tr>
+                                            <tr>
+                                                <td>MainCompanyFlag</td>
+                                                <td>{!dqe.MainCompanyFlag}</td>
+                                            </tr>
+                                            <tr>
+                                                <td>CompanyStatus</td>
+                                                <td>{!dqe.CompanyStatus}</td>
+                                            </tr>
+                                            <tr>
+                                                <td>CompanyName</td>
+                                                <td>{!dqe.CompanyName}</td>
+                                            </tr>
+                                            <tr>
+                                                <td>CompanyAddress2</td>
+                                                <td>{!dqe.CompanyAddress2}</td>
+                                            </tr>
+                                            <tr>
+                                                <td>CompanyAddress3</td>
+                                                <td>{!dqe.CompanyAddress3}</td>
+                                            </tr>
+                                            <tr>
+                                                <td>CompanyAddress1</td>
+                                                <td>{!dqe.CompanyAddress1}</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Locality</td>
+                                                <td>{!dqe.Locality}</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Phone</td>
+                                                <td>{!dqe.Phone}</td>
+                                            </tr>
+                                            <tr>
+                                                <td>DissolutionDate</td>
+                                                <td>{!dqe.DissolutionDate}</td>
+                                            </tr>
+                                            <tr>
+                                                <td>StaffCount</td>
+                                                <td>{!dqe.StaffCount}</td>
+                                            </tr>
+                                            <tr>
+                                                <td>CompanySIC</td>
+                                                <td>{!dqe.CompanySIC}</td>
+                                            </tr>
+                                            <tr>
+                                                <td>LegalStructureCode</td>
+                                                <td>{!dqe.LegalStructureCode}</td>
+                                            </tr>
+                                            <tr>
+                                                <td>IntraNumber</td>
+                                                <td>{!dqe.IntraNumber}</td>
+                                            </tr>
+                                            <tr>
+                                                <td>ZIP_Code</td>
+                                                <td>{!dqe.ZIP_Code}</td>
+                                            </tr>
+                                            <tr>
+                                                <td>TurnOver</td>
+                                                <td>{!dqe.TurnOver}</td>
+                                            </tr>
+
+                                            <tr>
+                                                <td>CompanyNumber</td>
+                                                <td>{!dqe.CompanyNumber}</td>
+                                            </tr>
+
+                                            </tbody>
+                                        </table>
+
+                                    </div>
+
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-lg btn-default-outline" data-dismiss="modal">{!$label.Dqe_Close} </button>
+                                    </div>
+
+                                </div>
+
+                            </div>
+                        </div>
+                    </apex:column>
+
+                    <apex:column headerValue="" id="buttonRadio" >
+                   <!-- <apex:actionsupport action="{!changeValueCheckbox}" event="onclick" rerender="">
+                            <input type="radio" name="chosen" id="" VALUE="{!dqe.isChecked}"   />
+                            <apex:param name="conid" value="{!dqe.SEARCH_REF}"    />
+                        </apex:actionsupport> -->
+                    <!--    <apex:selectRadio value="{!dqe.isChecked}" styleClass="myChk" >
+                            <apex:actionsupport action="{!changeValueCheckbox}" event="onclick" rerender=""  >
+                                <apex:param name="conid" value="{!dqe.SEARCH_REF}"    />
+                            </apex:actionSupport>
+                        </apex:selectRadio> -->
+                    <input type="radio" name="selectRadio" id="{!dqe.SEARCH_REF}" checkable="{!dqe.isCheckable}"  onclick="radioChecked(this.id);">
+                    <apex:actionsupport action="{!changeValueCheckbox}" event="onclick" rerender="">
+                        <!--<apex:inputCheckbox value="{! dqe.isChecked}"/>-->
+                    </apex:actionsupport>
+                    </input>
+
+                    </apex:column>
+
+                </apex:pageBlockTable>
+
+                <apex:outputPanel rendered="{!(resultDQE.size = 0)}" >
+                        {!$Label.Dqe_None_Result}
+                </apex:outputPanel>
+
+            </apex:pageBlockSection>
+            <apex:pageMessages id="errorMsg"/>
+
+            <div align="center" draggable="false" >
+                <!--<apex:commandButton value="Import from DQE" action="{!GOGO}" rendered="{!isBeginSearch}"  />-->
+                <apex:commandButton value="{!$Label.DQE_Import_from_DQE}" action="{!importFromDQE}" reRender="errorMsg"/>
+                <apex:commandButton value="{!$Label.DQE_Force_creation}"  action="{!forceCreation}" />
+            </div>
+
+        </apex:pageBlock>
+
+    </apex:form>
+
+</apex:page>

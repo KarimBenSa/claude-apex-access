@@ -1,0 +1,38 @@
+<apex:page standardController="OpportunityLineItem" extensions="CloneOpportunityProductController">
+    <apex:includeScript value="https://ajax.googleapis.com/ajax/libs/jquery/1.7.2/jquery.min.js" />
+    <apex:includeScript value="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.10.6/moment-with-locales.min.js" />
+    
+    <apex:stylesheet value="{!URLFOR($Resource.EasyAddProduct, '/CSS/easyaddproduct.css')}"/>
+    <apex:includeScript value="{!URLFOR($Resource.EasyAddProduct, '/JS/easyaddproduct.js')}"/>
+    
+    <apex:pageMessages />
+    <apex:form > 
+        <apex:pageBlock mode="edit" title="Modifier Poste d'opportunité">
+            <apex:pageBlockButtons >
+                
+                <apex:commandButton value="Enregistrer"  action="{!save}"/>
+                <apex:commandButton value="Annuler"  action="{!cancel}" immediate="true"/>
+            </apex:pageBlockButtons>    
+            <apex:pageBlockSection columns="1" title="Informations sur le produit">
+                <apex:inputField value="{!cloned.Description}" />
+                <apex:inputField value="{!cloned.UnitPrice}" />                
+            </apex:pageBlockSection> 
+            <apex:pageBlockSection columns="1" title="Mois de Communication">
+                <apex:inputField value="{!cloned.Communication_Month_Input__c}" id="start_date_disp" showDatePicker="false"  />
+                <apex:outputPanel style="display:none;">
+                    <apex:inputField value="{!cloned.Start_Date__c}" id="start_date" />
+                </apex:outputPanel>  
+
+            </apex:pageBlockSection>    
+        </apex:pageBlock> 
+        <apex:outputPanel id="jscript_onclick">
+            <script type="text/javascript">
+            jQuery("[id$='disp']").val('');
+            jQuery("[id$='disp']").prop('disabled', true);
+            jQuery("[id$='disp']").parent().click(function(){
+                showDialog();
+            });
+            </script>         
+        </apex:outputPanel>        
+    </apex:form>
+</apex:page>
